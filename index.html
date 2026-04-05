@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta name="theme-color" content="#0a0a0a">
+<title>Physical AI — Learning Tracker</title>
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface2: #1c1c1c;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0f0f0;
+    --muted: #666;
+    --muted2: #444;
+    --accent: #39ff14;
+    --accent-dim: rgba(57,255,20,0.12);
+    --blue: #378ADD;
+    --teal: #1D9E75;
+    --amber: #BA7517;
+    --coral: #D85A30;
+    --purple: #7F77DD;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif; overscroll-behavior: none; }
+  body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+
+  .app { max-width: 480px; margin: 0 auto; padding: 20px 20px 100px; min-height: 100vh; }
+
+  .header { margin-bottom: 24px; padding-top: 8px; }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .brand { font-size: 11px; font-weight: 600; letter-spacing: 0.15em; color: var(--accent); }
+  .date { font-size: 22px; font-weight: 300; color: var(--text); margin-top: 2px; }
+  .phase-badge { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 20px; border: 1px solid var(--accent); color: var(--accent); background: var(--accent-dim); }
+
+  .phase-tabs { display: flex; gap: 6px; margin-bottom: 20px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+  .phase-tabs::-webkit-scrollbar { display: none; }
+  .phase-tab { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border2); background: transparent; color: var(--muted); cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: all 0.15s; }
+  .phase-tab.active { background: var(--accent); color: #000; border-color: var(--accent); }
+
+  .stats-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 24px; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 10px; text-align: center; }
+  .stat-val { font-size: 20px; font-weight: 500; color: var(--text); line-height: 1; }
+  .stat-val.accent { color: var(--accent); }
+  .stat-lbl { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); margin-top: 4px; }
+
+  .section-label { font-size: 10px; font-weight: 600; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 10px; }
+
+  .tracks { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+  .track { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+  .track-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .track-name { font-size: 14px; font-weight: 500; color: var(--text); }
+  .track-count { font-size: 12px; color: var(--muted); }
+  .bar-wrap { height: 3px; background: var(--surface2); border-radius: 2px; margin-bottom: 10px; }
+  .bar-fill { height: 3px; border-radius: 2px; transition: width 0.4s cubic-bezier(0.4,0,0.2,1); }
+  .track-foot { display: flex; align-items: center; gap: 8px; }
+  .tick { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; padding: 5px 14px; border-radius: 20px; border: 1px solid var(--border2); background: transparent; color: var(--text); cursor: pointer; transition: all 0.1s; }
+  .tick:active { transform: scale(0.95); }
+  .tick.done { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); }
+  .track-note { font-size: 11px; color: var(--muted); margin-left: auto; }
+
+  .today-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 24px; }
+  .today-item { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+  .today-item + .today-item { border-top: 1px solid var(--border); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .today-name { font-size: 13px; color: var(--text); }
+  .today-time { font-size: 12px; color: var(--muted); margin-left: auto; }
+
+  .checkpoints { display: flex; flex-direction: column; gap: 6px; margin-bottom: 24px; }
+  .cp-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; transition: opacity 0.2s; }
+  .cp-item.done { opacity: 0.4; }
+  .cp-box { width: 18px; height: 18px; border-radius: 4px; border: 1.5px solid var(--border2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .cp-item.done .cp-box { background: var(--accent); border-color: var(--accent); }
+  .cp-check { display: none; }
+  .cp-item.done .cp-check { display: block; }
+  .cp-text { font-size: 13px; color: var(--text); line-height: 1.4; }
+  .cp-item.done .cp-text { text-decoration: line-through; color: var(--muted); }
+
+  .sync-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+  .sync-sub { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  .sync-row { display: flex; gap: 6px; margin-bottom: 10px; }
+  .code-display { font-family: 'SF Mono', monospace; font-size: 10px; background: var(--surface2); border-radius: var(--radius-sm); padding: 8px 10px; flex: 1; color: var(--muted); word-break: break-all; min-height: 36px; border: 1px solid var(--border); }
+  .sync-btn { font-size: 11px; font-weight: 600; padding: 0 12px; border-radius: var(--radius-sm); border: 1px solid var(--border2); background: transparent; color: var(--text); cursor: pointer; white-space: nowrap; }
+  .sync-input { font-family: 'SF Mono', monospace; font-size: 11px; flex: 1; padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border2); background: var(--surface2); color: var(--text); }
+  .sync-input::placeholder { color: var(--muted2); }
+  .sync-hint { font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+  .toast { position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%) translateY(10px); background: var(--text); color: var(--bg); font-size: 13px; font-weight: 500; padding: 9px 18px; border-radius: 20px; opacity: 0; transition: all 0.2s; pointer-events: none; z-index: 999; white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <div class="brand">PHYSICAL AI</div>
+        <div class="date" id="date-display"></div>
+      </div>
+      <div class="phase-badge" id="phase-badge">PHASE 1</div>
+    </div>
+  </div>
+
+  <div class="phase-tabs">
+    <button class="phase-tab active" onclick="setPhase(1)">Phase 1 · Foundations</button>
+    <button class="phase-tab" onclick="setPhase(2)">Phase 2 · Core depth</button>
+    <button class="phase-tab" onclick="setPhase(3)">Phase 3 · Robotics</button>
+    <button class="phase-tab" onclick="setPhase(4)">Phase 4 · Integration</button>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat"><div class="stat-val accent" id="s-streak">0</div><div class="stat-lbl">STREAK</div></div>
+    <div class="stat"><div class="stat-val" id="s-week">0</div><div class="stat-lbl">THIS WK</div></div>
+    <div class="stat"><div class="stat-val" id="s-papers">0</div><div class="stat-lbl">PAPERS</div></div>
+    <div class="stat"><div class="stat-val" id="s-total">0</div><div class="stat-lbl">TOTAL</div></div>
+  </div>
+
+  <div class="section-label">TRACKS</div>
+  <div class="tracks" id="tracks"></div>
+
+  <div class="section-label">TODAY</div>
+  <div class="today-box" id="today-box"></div>
+
+  <div class="section-label">CHECKPOINTS</div>
+  <div class="checkpoints" id="checkpoints"></div>
+
+  <div class="section-label">SYNC</div>
+  <div class="sync-box">
+    <div class="sync-sub">Export your progress</div>
+    <div class="sync-row">
+      <div class="code-display" id="export-code">tap generate →</div>
+      <button class="sync-btn" onclick="generateCode()">Generate</button>
+      <button class="sync-btn" onclick="copyCode()">Copy</button>
+    </div>
+    <div class="sync-sub">Import on another device</div>
+    <div class="sync-row">
+      <input class="sync-input" id="import-input" placeholder="paste code here" />
+      <button class="sync-btn" onclick="importCode()">Import</button>
+    </div>
+    <div class="sync-hint">Generate on one device → copy → paste on other device → import.</div>
+  </div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const PHASES = {
+  1: {
+    label: "PHASE 1",
+    tracks: [
+      { id:"math", name:"Math Academy", color:"#378ADD", total:90, unit:"sessions", note:"20–25 min daily" },
+      { id:"feynman", name:"Feynman vol 1", color:"#BA7517", total:20, unit:"chapters", note:"ch 1–20" },
+      { id:"python", name:"Python basics", color:"#1D9E75", total:30, unit:"sessions", note:"NumPy + Pandas" }
+    ],
+    checkpoints: [
+      "Math Academy ML pathway 40% complete",
+      "Feynman chapters 1–20 done",
+      "Can write a Python data manipulation script",
+      "Can explain matrix multiplication geometrically"
+    ],
+    today: [
+      { name:"Math Academy", time:"25 min", color:"#378ADD" },
+      { name:"Feynman chapter", time:"25 min", color:"#BA7517" },
+      { name:"Python practice", time:"35 min", color:"#1D9E75" }
+    ]
+  },
+  2: {
+    label: "PHASE 2",
+    tracks: [
+      { id:"math", name:"Math Academy", color:"#378ADD", total:90, unit:"sessions", note:"pathway completion" },
+      { id:"fastai", name:"fast.ai part 1", color:"#1D9E75", total:8, unit:"lessons", note:"run every notebook" },
+      { id:"feynman2", name:"Feynman continued", color:"#BA7517", total:20, unit:"chapters", note:"ch 21–40" },
+      { id:"papers", name:"Robotics papers", color:"#D85A30", total:4, unit:"papers", note:"1 per month" }
+    ],
+    checkpoints: [
+      "Math Academy ML pathway complete",
+      "fast.ai part 1 all 8 lessons done",
+      "Feynman chapters 21–40 done",
+      "Read SayCan, RT-2, PI pi0, Figure 01",
+      "Can explain gradient descent geometrically"
+    ],
+    today: [
+      { name:"Math Academy", time:"25 min", color:"#378ADD" },
+      { name:"fast.ai lesson + notebook", time:"35 min", color:"#1D9E75" },
+      { name:"Sunday: paper read", time:"30 min", color:"#D85A30" }
+    ]
+  },
+  3: {
+    label: "PHASE 3",
+    tracks: [
+      { id:"thrun", name:"Probabilistic Robotics", color:"#7F77DD", total:5, unit:"chapters", note:"ch 1,2,4,7,9" },
+      { id:"fastai2", name:"fast.ai part 2", color:"#1D9E75", total:8, unit:"lessons", note:"diffusion + transformers" },
+      { id:"controls", name:"Control theory", color:"#BA7517", total:10, unit:"videos", note:"Brian Douglas YT" },
+      { id:"papers3", name:"Robotics papers", color:"#D85A30", total:3, unit:"papers", note:"Diffusion Policy etc." }
+    ],
+    checkpoints: [
+      "Thrun core chapters done",
+      "fast.ai part 2 complete",
+      "Can explain sim-to-real gap to a researcher",
+      "Understand full sensor → policy → actuation stack",
+      "Can read any robotics paper and follow methodology"
+    ],
+    today: [
+      { name:"Math Academy", time:"20 min", color:"#378ADD" },
+      { name:"Thrun / fast.ai", time:"35 min", color:"#7F77DD" },
+      { name:"Controls video", time:"20 min", color:"#BA7517" }
+    ]
+  },
+  4: {
+    label: "PHASE 4",
+    tracks: [
+      { id:"project", name:"Own project", color:"#1D9E75", total:24, unit:"sessions", note:"2 hrs/week" },
+      { id:"papers4", name:"Papers total", color:"#D85A30", total:24, unit:"papers", note:"target: 24" },
+      { id:"gaps", name:"Gap-fill sessions", color:"#7F77DD", total:12, unit:"sessions", note:"weakest concepts" }
+    ],
+    checkpoints: [
+      "Built something real (classifier, data viz)",
+      "24+ papers read with written notes",
+      "Had a genuine technical conversation with a researcher",
+      "Can hold own in a room at Figure / PI",
+      "Deployment opinions grounded in both ops + technical knowledge"
+    ],
+    today: [
+      { name:"Math Academy", time:"20 min", color:"#378ADD" },
+      { name:"Project work", time:"40 min", color:"#1D9E75" },
+      { name:"Sunday: paper", time:"30 min", color:"#D85A30" }
+    ]
+  }
+};
+
+let state = JSON.parse(localStorage.getItem('pai_tracker_v1') || 'null') || {
+  phase: 1, progress: {}, checkpoints: {}, streak: 0,
+  lastDate: null, weekSessions: 0, totalSessions: 0
+};
+let currentPhase = state.phase || 1;
+
+function save() { state.phase = currentPhase; localStorage.setItem('pai_tracker_v1', JSON.stringify(state)); }
+function gk(p, id) { return `p${p}_${id}`; }
+function getP(p, id) { return state.progress[gk(p,id)] || 0; }
+function totalPapers() {
+  let t = 0;
+  [1,2,3,4].forEach(p => PHASES[p].tracks.forEach(tr => { if(tr.id.startsWith('papers')) t += getP(p,tr.id); }));
+  return t;
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+function tick(phase, id, total) {
+  const cur = getP(phase, id);
+  if (cur >= total) return;
+  state.progress[gk(phase,id)] = cur + 1;
+  state.weekSessions = (state.weekSessions||0) + 1;
+  state.totalSessions = (state.totalSessions||0) + 1;
+  const today = new Date().toDateString();
+  if (state.lastDate !== today) { state.streak = (state.streak||0) + 1; state.lastDate = today; }
+  save(); renderStats(); renderTracks(); showToast('+1 logged');
+}
+
+function toggleCp(phase, idx) {
+  const key = `cp_p${phase}_${idx}`;
+  state.checkpoints[key] = !state.checkpoints[key];
+  save(); renderCheckpoints();
+}
+
+function generateCode() {
+  const code = btoa(JSON.stringify(state));
+  document.getElementById('export-code').textContent = code;
+}
+
+function copyCode() {
+  const code = document.getElementById('export-code').textContent;
+  if (code === 'tap generate →') { showToast('Generate first'); return; }
+  navigator.clipboard.writeText(code)
+    .then(() => showToast('Copied!'))
+    .catch(() => { window.getSelection().selectAllChildren(document.getElementById('export-code')); showToast('Select and copy manually'); });
+}
+
+function importCode() {
+  const code = document.getElementById('import-input').value.trim();
+  if (!code) { showToast('Paste a code first'); return; }
+  try {
+    state = JSON.parse(atob(code));
+    currentPhase = state.phase || 1;
+    save();
+    document.querySelectorAll('.phase-tab').forEach((t,i) => t.classList.toggle('active', i === currentPhase-1));
+    render();
+    document.getElementById('import-input').value = '';
+    showToast('Imported!');
+  } catch(e) { showToast('Invalid code'); }
+}
+
+function setPhase(n) {
+  currentPhase = n;
+  document.querySelectorAll('.phase-tab').forEach((t,i) => t.classList.toggle('active', i===n-1));
+  render();
+}
+
+function renderStats() {
+  document.getElementById('s-streak').textContent = state.streak||0;
+  document.getElementById('s-week').textContent = state.weekSessions||0;
+  document.getElementById('s-papers').textContent = totalPapers();
+  document.getElementById('s-total').textContent = state.totalSessions||0;
+  document.getElementById('phase-badge').textContent = PHASES[currentPhase].label;
+}
+
+function renderTracks() {
+  const ph = PHASES[currentPhase];
+  document.getElementById('tracks').innerHTML = ph.tracks.map(t => {
+    const cur = getP(currentPhase, t.id);
+    const pct = Math.round((cur/t.total)*100);
+    const done = cur >= t.total;
+    return `<div class="track">
+      <div class="track-top">
+        <span class="track-name">${t.name}</span>
+        <span class="track-count">${cur}/${t.total} ${t.unit}</span>
+      </div>
+      <div class="bar-wrap"><div class="bar-fill" style="width:${pct}%;background:${t.color}"></div></div>
+      <div class="track-foot">
+        <button class="tick ${done?'done':''}" onclick="tick(${currentPhase},'${t.id}',${t.total})" ${done?'disabled':''}>
+          ${done?'DONE':'+1'}
+        </button>
+        <span class="track-note">${t.note}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderToday() {
+  document.getElementById('today-box').innerHTML = PHASES[currentPhase].today.map(item =>
+    `<div class="today-item">
+      <div class="dot" style="background:${item.color}"></div>
+      <span class="today-name">${item.name}</span>
+      <span class="today-time">${item.time}</span>
+    </div>`
+  ).join('');
+}
+
+function renderCheckpoints() {
+  const ph = PHASES[currentPhase];
+  document.getElementById('checkpoints').innerHTML = ph.checkpoints.map((cp,i) => {
+    const done = !!state.checkpoints[`cp_p${currentPhase}_${i}`];
+    return `<div class="cp-item ${done?'done':''}" onclick="toggleCp(${currentPhase},${i})">
+      <div class="cp-box">
+        <svg class="cp-check" width="10" height="10" viewBox="0 0 10 10" fill="none">
+          <path d="M1.5 5L4 7.5L8.5 2.5" stroke="#000" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="cp-text">${cp}</span>
+    </div>`;
+  }).join('');
+}
+
+function render() { renderStats(); renderTracks(); renderToday(); renderCheckpoints(); }
+
+const now = new Date();
+document.getElementById('date-display').textContent = now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+render();
+</script>
+</body>
+</html>
