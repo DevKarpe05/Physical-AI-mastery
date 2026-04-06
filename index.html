@@ -178,14 +178,18 @@ const PHASES = {
       { id:"math", name:"Math Academy", color:"#378ADD", total:90, unit:"sessions", note:"pathway completion" },
       { id:"fastai", name:"fast.ai part 1", color:"#1D9E75", total:8, unit:"lessons", note:"run every notebook" },
       { id:"feynman2", name:"Feynman continued", color:"#BA7517", total:20, unit:"chapters", note:"ch 21–40" },
-      { id:"papers", name:"Robotics papers", color:"#D85A30", total:4, unit:"papers", note:"1 per month" }
+      { id:"papers", name:"Robotics papers", color:"#D85A30", total:4, unit:"papers", note:"1 per month" },
+      { id:"writing", name:"Published pieces", color:"#7F77DD", total:2, unit:"pieces", note:"Substack / blog" },
+      { id:"classifier", name:"Data quality classifier", color:"#1D9E75", total:10, unit:"sessions", note:"Figure data project" }
     ],
     checkpoints: [
       "Math Academy ML pathway complete",
       "fast.ai part 1 all 8 lessons done",
       "Feynman chapters 21–40 done",
       "Read SayCan, RT-2, PI pi0, Figure 01",
-      "Can explain gradient descent geometrically"
+      "Can explain gradient descent geometrically",
+      "First piece published publicly",
+      "Data quality classifier producing predictions"
     ],
     today: [
       { name:"Math Academy", time:"25 min", color:"#378ADD" },
@@ -199,14 +203,16 @@ const PHASES = {
       { id:"thrun", name:"Probabilistic Robotics", color:"#7F77DD", total:5, unit:"chapters", note:"ch 1,2,4,7,9" },
       { id:"fastai2", name:"fast.ai part 2", color:"#1D9E75", total:8, unit:"lessons", note:"diffusion + transformers" },
       { id:"controls", name:"Control theory", color:"#BA7517", total:10, unit:"videos", note:"Brian Douglas YT" },
-      { id:"papers3", name:"Robotics papers", color:"#D85A30", total:3, unit:"papers", note:"Diffusion Policy etc." }
+      { id:"papers3", name:"Robotics papers", color:"#D85A30", total:3, unit:"papers", note:"Diffusion Policy etc." },
+      { id:"writing3", name:"Published pieces", color:"#7F77DD", total:3, unit:"pieces", note:"1 per month" }
     ],
     checkpoints: [
       "Thrun core chapters done",
       "fast.ai part 2 complete",
       "Can explain sim-to-real gap to a researcher",
       "Understand full sensor → policy → actuation stack",
-      "Can read any robotics paper and follow methodology"
+      "Can read any robotics paper and follow methodology",
+      "3 pieces published, building public presence"
     ],
     today: [
       { name:"Math Academy", time:"20 min", color:"#378ADD" },
@@ -219,13 +225,17 @@ const PHASES = {
     tracks: [
       { id:"project", name:"Own project", color:"#1D9E75", total:24, unit:"sessions", note:"2 hrs/week" },
       { id:"papers4", name:"Papers total", color:"#D85A30", total:24, unit:"papers", note:"target: 24" },
-      { id:"gaps", name:"Gap-fill sessions", color:"#7F77DD", total:12, unit:"sessions", note:"weakest concepts" }
+      { id:"gaps", name:"Gap-fill sessions", color:"#7F77DD", total:12, unit:"sessions", note:"weakest concepts" },
+      { id:"writing4", name:"Published pieces", color:"#7F77DD", total:5, unit:"pieces", note:"cumulative target: 10" },
+      { id:"benchmark", name:"Benchmarking work", color:"#378ADD", total:1, unit:"result", note:"model perf on Praxis data" }
     ],
     checkpoints: [
       "Built something real (classifier, data viz)",
       "24+ papers read with written notes",
+      "Benchmarking result in sales deck",
       "Had a genuine technical conversation with a researcher",
       "Can hold own in a room at Figure / PI",
+      "10 pieces published, searchable body of work",
       "Deployment opinions grounded in both ops + technical knowledge"
     ],
     today: [
